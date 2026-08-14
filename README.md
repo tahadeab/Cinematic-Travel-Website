@@ -1,59 +1,60 @@
-# Cinematic Travel Website
+# Northstar Travel
 
-A high-end, cinematic travel catalog website featuring full-screen vertical scroll-snap, dynamic video backgrounds, and smooth animations. Built with React, Tailwind CSS, and Framer Motion.
+Northstar is a polished, editorial-style travel discovery experience for curious travellers. It turns a simple destination catalogue into a useful starting point for planning meaningful trips, with search, category filters, destination guides, saved journeys, and an email signup interaction.
 
-## 🚀 Getting Started
+## Features
 
-### Prerequisites
+- Responsive cinematic landing page with editorial travel copy.
+- Search destinations by city, country, region, or travel mood.
+- Filter the collection by trip style, including culture, coastal escapes, road trips, and adventure.
+- Open a destination guide modal with highlights, duration, rating, and practical context.
+- Save favourite destinations with browser `localStorage` persistence.
+- Mobile navigation, accessible labels, focus states, reduced-motion support, and responsive layouts.
+- Lightweight client-side implementation with no backend or API keys required.
 
-* Node.js (v16 or higher)
-* npm
+## Local development
 
-### Installation
+### Requirements
 
-1. Clone the repository (or download the source).
-2. Install dependencies:
-   ```bash
-   npm install
-   ```
-3. Start the development server:
-   ```bash
-   npm run dev
-   ```
-4. Open <http://localhost:5173> in your browser.
+- Node.js 18 or newer
+- npm
 
-## 🛠️ Tech Stack
+### Run the project
 
-* **React** (Vite)
-* **Tailwind CSS** - Styling
-* **Framer Motion** - Animations
-* **React Icons** - Icons
+```bash
+npm install
+npm run dev
+```
 
-## 🎥 Video Backgrounds
+Open `http://localhost:5173` in your browser.
 
-The project currently uses placeholder videos from stock footage sources. To replace them with your own AI-generated videos:
+### Production checks
 
-1. Place your video files in the `public/videos` folder (create it if it doesn't exist) or host them on a CDN.
-2. Open `src/App.jsx`.
-3. Update the `SECTIONS` array with the paths to your videos:
-   ```javascript
-   const SECTIONS = [
-     {
-       id: 'japan',
-       // ...
-       video: '/videos/japan-cinematic.mp4', // Local file in public/videos
-       // OR
-       video: 'https://your-cdn.com/japan.mp4', // Remote URL
-     },
-     // ...
-   ];
-   ```
+```bash
+npm run lint
+npm run build
+npm run preview
+```
 
-## 🎨 Customization
+## Technology
 
-* **Typography**: The project uses the 'Inter' font. You can change this in `src/index.css` and `tailwind.config.js`.
-* **Colors**: Custom colors are defined in `tailwind.config.js`.
+React, Vite, Tailwind CSS, Framer Motion, React Icons, and Unsplash image URLs.
 
-## 📄 License
+## Project structure
 
-MIT
+- `src/App.jsx` — application data, layout, interactions, and reusable destination card.
+- `src/App.css` — visual system, responsive layout, and accessibility-friendly states.
+- `src/index.css` — global resets and focus styles.
+- `index.html` — metadata and application entry point.
+
+## Notes
+
+Destination imagery is loaded from Unsplash at runtime. For production deployment, replace these URLs with an approved image CDN or owned assets to ensure long-term availability and licensing control.
+
+## License
+
+MIT. See `LICENSE`.
+
+## Author
+
+Taha Deab

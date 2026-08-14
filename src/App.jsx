@@ -1,183 +1,197 @@
-import React, { useState, useEffect } from 'react';
-import FullScreenSection from './components/FullScreenSection';
-import VideoBackground from './components/VideoBackground';
-import AnimatedText from './components/AnimatedText';
-import ScrollNavigator from './components/ScrollNavigator';
-import { motion } from 'framer-motion';
+/* eslint-disable no-unused-vars */
+import { useEffect, useMemo, useState } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
+import {
+  FaArrowRight as ArrowRight,
+  FaBars as Menu,
+  FaBookmark as Bookmark,
+  FaCheck as Check,
+  FaHeart as Heart,
+  FaMapPin as MapPin,
+  FaSearch as Search,
+  FaStar as Star,
+  FaTimes as X,
+  FaMagic as Sparkles,
+  FaGlobeEurope as Globe2,
+} from 'react-icons/fa'
+import { GiCompass } from 'react-icons/gi'
+import './App.css'
 
-// Placeholder video URLs (using free stock footage sources or colors for now)
-// In a real scenario, these would be the AI generated videos.
-const SECTIONS = [
+const destinations = [
   {
-    id: 'landing',
-    title: 'Start',
-    subtitle: 'Cinematic Travel',
-    headline: 'My Top 5 Favorite Countries',
-    video: 'https://cdn.coverr.co/videos/coverr-waves-crashing-on-beach-2656/1080p.mp4', // Waves
-    poster: 'https://images.unsplash.com/photo-1505118380757-91f5f5632de0?q=80&w=2071&auto=format&fit=crop',
+    id: 'kyoto',
+    country: 'Japan',
+    city: 'Kyoto',
+    region: 'East Asia',
+    tag: 'Culture & calm',
+    description: 'Lantern-lit lanes, quiet temples, and seasonal rituals made for slow travel.',
+    image: 'https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=1600&q=85',
+    rating: '4.9',
+    duration: '7–10 days',
+    bestFor: 'Culture',
+    accent: '#d9a78f',
+    highlights: ['Philosopher’s Path', 'Fushimi Inari', 'Arashiyama bamboo grove'],
   },
   {
-    id: 'japan',
-    title: '01 Japan',
-    location: 'Himeji Castle',
-    description: 'Drifting cherry blossoms frame the ancient white heron castle.',
-    video: 'https://cdn.coverr.co/videos/coverr-cherry-blossoms-in-wind-5248/1080p.mp4', // Cherry blossoms
-    poster: 'https://images.unsplash.com/photo-1528360983277-13d9b152c6d1?q=80&w=2070&auto=format&fit=crop',
+    id: 'lisbon',
+    country: 'Portugal',
+    city: 'Lisbon',
+    region: 'Western Europe',
+    tag: 'Sun & soul',
+    description: 'A bright, easygoing city of tiled façades, ocean air, and late-night fado.',
+    image: 'https://images.unsplash.com/photo-1555881400-74d7acaacd81?auto=format&fit=crop&w=1600&q=85',
+    rating: '4.8',
+    duration: '4–6 days',
+    bestFor: 'City breaks',
+    accent: '#e7b866',
+    highlights: ['Alfama at sunrise', 'Tram 28', 'Belém waterfront'],
   },
   {
-    id: 'portugal',
-    title: '02 Portugal',
-    location: 'Lisbon',
-    description: 'Golden hour glow over terracotta rooftops and winding streets.',
-    video: 'https://cdn.coverr.co/videos/coverr-lisbon-tram-4562/1080p.mp4', // Lisbon tram/city
-    poster: 'https://images.unsplash.com/photo-1555881400-74d7acaacd81?q=80&w=2070&auto=format&fit=crop',
+    id: 'amalfi',
+    country: 'Italy',
+    city: 'Amalfi Coast',
+    region: 'Southern Europe',
+    tag: 'Coastline dreaming',
+    description: 'Cliffside villages, lemon-scented mornings, and blue-hour swims in the Mediterranean.',
+    image: 'https://images.unsplash.com/photo-1533105079780-92b9be482077?auto=format&fit=crop&w=1600&q=85',
+    rating: '4.9',
+    duration: '5–8 days',
+    bestFor: 'Coastal escapes',
+    accent: '#9bbec2',
+    highlights: ['Path of the Gods', 'Ravello gardens', 'Positano by boat'],
   },
   {
-    id: 'italy',
-    title: '03 Italy',
-    location: 'Positano',
-    description: 'Pastel cliffside homes glowing above the shimmering Mediterranean.',
-    video: 'https://cdn.coverr.co/videos/coverr-amalfi-coast-4638/1080p.mp4', // Amalfi/Italy
-    poster: 'https://images.unsplash.com/photo-1533105079780-92b9be482077?q=80&w=1887&auto=format&fit=crop',
+    id: 'marrakech',
+    country: 'Morocco',
+    city: 'Marrakech',
+    region: 'North Africa',
+    tag: 'Colour & craft',
+    description: 'A sensory maze of spice markets, riad courtyards, and warm desert horizons.',
+    image: 'https://images.unsplash.com/photo-1597212618440-806262de4f6b?auto=format&fit=crop&w=1600&q=85',
+    rating: '4.7',
+    duration: '4–7 days',
+    bestFor: 'Design lovers',
+    accent: '#d68c68',
+    highlights: ['Jemaa el-Fnaa', 'Majorelle Garden', 'Agafay sunset'],
   },
   {
-    id: 'spain',
-    title: '04 Spain',
-    location: 'Alhambra',
-    description: 'Deep shadows and intricate Moorish archways in the afternoon sun.',
-    video: 'https://cdn.coverr.co/videos/coverr-seville-plaza-de-espana-4635/1080p.mp4', // Spain/Architecture
-    poster: 'https://images.unsplash.com/photo-1543783207-ec64e4d95325?q=80&w=2070&auto=format&fit=crop',
+    id: 'patagonia',
+    country: 'Chile',
+    city: 'Patagonia',
+    region: 'South America',
+    tag: 'Wild & wide',
+    description: 'Glacial lakes, granite peaks, and the kind of silence that resets your compass.',
+    image: 'https://images.unsplash.com/photo-1478827536114-da961b7c9e2a?auto=format&fit=crop&w=1600&q=85',
+    rating: '4.9',
+    duration: '10–14 days',
+    bestFor: 'Adventure',
+    accent: '#9fb5a2',
+    highlights: ['Torres del Paine', 'Grey Glacier', 'W Trek'],
   },
   {
-    id: 'france',
-    title: '05 France',
-    location: 'Eze Village',
-    description: 'Dramatic coastline views from the medieval village perched high above.',
-    video: 'https://cdn.coverr.co/videos/coverr-nice-france-beach-4654/1080p.mp4', // France/Coast
-    poster: 'https://images.unsplash.com/photo-1504730655509-4b9758a4bc79?q=80&w=2070&auto=format&fit=crop',
-  }
-];
+    id: 'iceland',
+    country: 'Iceland',
+    city: 'South Coast',
+    region: 'Northern Europe',
+    tag: 'Elemental beauty',
+    description: 'Black-sand beaches, mossy lava fields, and waterfalls carved by ancient ice.',
+    image: 'https://images.unsplash.com/photo-1504829857797-ddff29c27927?auto=format&fit=crop&w=1600&q=85',
+    rating: '4.8',
+    duration: '6–9 days',
+    bestFor: 'Road trips',
+    accent: '#a6c3d0',
+    highlights: ['Skógafoss', 'Reynisfjara beach', 'Jökulsárlón lagoon'],
+  },
+]
+
+const filters = ['All journeys', 'Culture', 'City breaks', 'Coastal escapes', 'Adventure', 'Road trips']
 
 function App() {
-  const [activeSection, setActiveSection] = useState(0);
+  const [query, setQuery] = useState('')
+  const [activeFilter, setActiveFilter] = useState('All journeys')
+  const [saved, setSaved] = useState(() => JSON.parse(localStorage.getItem('northstar-saved') || '[]'))
+  const [selected, setSelected] = useState(null)
+  const [mobileOpen, setMobileOpen] = useState(false)
+  const [email, setEmail] = useState('')
+  const [subscribed, setSubscribed] = useState(false)
 
-  // Intersection Observer to track active section
   useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            const index = SECTIONS.findIndex(s => s.id === entry.target.id.replace('section-', ''));
-            if (index !== -1) setActiveSection(index);
-          }
-        });
-      },
-      { threshold: 0.5 }
-    );
+    localStorage.setItem('northstar-saved', JSON.stringify(saved))
+  }, [saved])
 
-    SECTIONS.forEach((_, index) => {
-      const element = document.getElementById(`section-${index}`);
-      if (element) observer.observe(element);
-    });
+  const filteredDestinations = useMemo(() => destinations.filter((destination) => {
+    const matchesQuery = `${destination.city} ${destination.country} ${destination.region} ${destination.tag}`.toLowerCase().includes(query.toLowerCase())
+    const matchesFilter = activeFilter === 'All journeys' || destination.bestFor === activeFilter
+    return matchesQuery && matchesFilter
+  }), [activeFilter, query])
 
-    return () => observer.disconnect();
-  }, []);
+  const toggleSaved = (id) => setSaved((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id])
 
-  const scrollToSection = (index) => {
-    const element = document.getElementById(`section-${index}`);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
+  const submitNewsletter = (event) => {
+    event.preventDefault()
+    if (email.trim()) setSubscribed(true)
+  }
 
   return (
-    <div className="h-screen w-full overflow-y-scroll snap-y snap-mandatory no-scrollbar bg-black text-white font-sans">
-      <ScrollNavigator sections={SECTIONS} activeSection={activeSection} />
-
-      {/* Landing Section */}
-      <FullScreenSection id="section-0">
-        <VideoBackground
-          src={SECTIONS[0].video}
-          poster={SECTIONS[0].poster}
-          overlayOpacity={0.3}
-        />
-
-        <div className="relative z-10 container mx-auto px-6 h-full flex flex-col justify-center">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
-
-            {/* Left: Typography */}
-            <div className="space-y-8">
-              <AnimatedText>
-                <h2 className="text-sm md:text-base tracking-widest-xl uppercase text-white/70 mb-4">
-                  {SECTIONS[0].subtitle}
-                </h2>
-                <h1 className="text-5xl md:text-7xl lg:text-8xl font-bold leading-tight tracking-tight">
-                  {SECTIONS[0].headline}
-                </h1>
-              </AnimatedText>
-            </div>
-
-            {/* Right: Interactive List */}
-            <div className="space-y-6 md:pl-12">
-              {SECTIONS.slice(1).map((section, idx) => (
-                <AnimatedText key={section.id} delay={0.2 + (idx * 0.1)}>
-                  <button
-                    onClick={() => scrollToSection(idx + 1)}
-                    className="group flex items-center gap-6 w-full text-left hover:translate-x-4 transition-transform duration-500 ease-out"
-                  >
-                    <span className="text-xs font-mono text-white/50 group-hover:text-white transition-colors">
-                      0{idx + 1}
-                    </span>
-                    <span className="text-2xl md:text-4xl font-light tracking-wide group-hover:text-white/90 transition-colors">
-                      {section.title.split(' ')[1]}
-                    </span>
-                    <span className="opacity-0 -translate-x-4 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-500 text-white/50">
-                      →
-                    </span>
-                  </button>
-                </AnimatedText>
-              ))}
-            </div>
-          </div>
+    <div className="app-shell">
+      <header className="site-header">
+        <a className="brand" href="#top" aria-label="Northstar home"><span className="brand-mark"><GiCompass /></span><span>NORTHSTAR<span className="brand-dot">.</span></span></a>
+        <nav className={mobileOpen ? 'main-nav is-open' : 'main-nav'} aria-label="Main navigation">
+          <a href="#journal" onClick={() => setMobileOpen(false)}>Journal</a>
+          <a href="#destinations" onClick={() => setMobileOpen(false)}>Destinations</a>
+          <a href="#about" onClick={() => setMobileOpen(false)}>Our approach</a>
+        </nav>
+        <div className="header-actions">
+          <button className="saved-pill" onClick={() => setQuery(saved.length ? destinations.find((item) => item.id === saved[0])?.city || '' : '')} aria-label={`You saved ${saved.length} journeys`}><Bookmark /> <span>{saved.length} saved</span></button>
+          <button className="menu-button" onClick={() => setMobileOpen(!mobileOpen)} aria-label="Toggle navigation">{mobileOpen ? <X /> : <Menu />}</button>
         </div>
+      </header>
 
-        {/* Scroll Indicator */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1, y: [0, 10, 0] }}
-          transition={{ duration: 2, repeat: Infinity }}
-          className="absolute bottom-10 left-1/2 -translate-x-1/2 z-20 text-white/50 text-xs tracking-widest uppercase"
-        >
-          Scroll to Explore
-        </motion.div>
-      </FullScreenSection>
-
-      {/* Destination Sections */}
-      {SECTIONS.slice(1).map((section, index) => (
-        <FullScreenSection key={section.id} id={`section-${index + 1}`}>
-          <VideoBackground
-            src={section.video}
-            poster={section.poster}
-            overlayOpacity={0.4}
-          />
-
-          <div className="relative z-10 container mx-auto px-6 text-center max-w-4xl">
-            <AnimatedText>
-              <span className="block text-sm tracking-widest-xl uppercase text-white/60 mb-6">
-                Destination 0{index + 1}
-              </span>
-              <h2 className="text-6xl md:text-9xl font-bold tracking-tighter mb-8">
-                {section.location}
-              </h2>
-              <p className="text-lg md:text-2xl font-light text-white/80 leading-relaxed max-w-2xl mx-auto">
-                {section.description}
-              </p>
-            </AnimatedText>
+      <main id="top">
+        <section className="hero" id="journal">
+          <div className="hero-image" />
+          <div className="hero-overlay" />
+          <div className="hero-content page-width">
+            <p className="eyebrow light"><Sparkles /> The world, more intentionally</p>
+            <h1>Go somewhere<br /><em>that stays with you.</em></h1>
+            <p className="hero-copy">Thoughtful guides for the curious traveller. Find places with a pulse, plan with confidence, and leave room for the unexpected.</p>
+            <a className="primary-button" href="#destinations">Explore the collection <ArrowRight /></a>
           </div>
-        </FullScreenSection>
-      ))}
+          <div className="hero-footer page-width"><span>Scroll to discover</span><span className="scroll-line" /><span>01 / 06</span></div>
+        </section>
+
+        <section className="intro-section page-width" id="about">
+          <div className="section-kicker">A better way to wander <span /></div>
+          <div className="intro-grid"><h2>Less checklist.<br /><span>More feeling.</span></h2><div><p className="lead">Northstar is a curated starting point for trips worth remembering. We look beyond the landmark list to find the neighbourhood bakery, the unhurried train, and the view you didn’t know to look for.</p><a className="text-link" href="#destinations">Read our philosophy <ArrowRight /></a></div></div>
+          <div className="stats-row"><div><strong>42</strong><span>field-tested guides</span></div><div><strong>18</strong><span>countries & counting</span></div><div><strong>100%</strong><span>independent recommendations</span></div></div>
+        </section>
+
+        <section className="collection-section" id="destinations">
+          <div className="page-width">
+            <div className="section-heading"><div><div className="section-kicker">The collection <span /></div><h2>Where next?</h2></div><p>Start with a feeling, not a destination. Every guide is designed to help you travel deeper, at your own pace.</p></div>
+            <div className="toolbar"><div className="filter-list" role="tablist" aria-label="Filter destinations">{filters.map((filter) => <button key={filter} className={activeFilter === filter ? 'filter active' : 'filter'} onClick={() => setActiveFilter(filter)}>{filter}</button>)}</div><label className="search-field"><Search /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search places..." aria-label="Search destinations" /></label></div>
+            <div className="destination-grid">{filteredDestinations.map((destination, index) => <DestinationCard key={destination.id} destination={destination} index={index} saved={saved.includes(destination.id)} onSave={() => toggleSaved(destination.id)} onOpen={() => setSelected(destination)} />)}</div>
+            {!filteredDestinations.length && <div className="empty-state"><Globe2 /><h3>No journeys found</h3><p>Try another place or reset your filters.</p><button className="text-link" onClick={() => { setQuery(''); setActiveFilter('All journeys') }}>Reset discovery <ArrowRight /></button></div>}
+          </div>
+        </section>
+
+        <section className="manifesto page-width"><div className="manifesto-image" /><div className="manifesto-copy"><p className="eyebrow">Travel is a practice</p><h2>Be present<br /><em>somewhere new.</em></h2><p>We believe the best journeys change your attention before they change your location. Take the scenic route. Stay for one more song. Let the place lead.</p><a className="outline-button" href="#destinations">Find your next feeling <ArrowRight /></a></div></section>
+
+        <section className="newsletter page-width"><div><p className="eyebrow">The Sunday Dispatch</p><h2>A little wonder,<br /><em>in your inbox.</em></h2></div><div><p>One considered destination, one practical idea, and one reason to look up. No noise, just a monthly nudge to go well.</p>{subscribed ? <div className="success-message"><Check /> You’re on the list. Welcome to Northstar.</div> : <form className="newsletter-form" onSubmit={submitNewsletter}><input type="email" required value={email} onChange={(event) => setEmail(event.target.value)} placeholder="Your email address" aria-label="Email address" /><button type="submit">Subscribe <ArrowRight /></button></form>}</div></section>
+      </main>
+
+      <footer className="site-footer page-width"><a className="brand" href="#top"><span className="brand-mark"><GiCompass /></span><span>NORTHSTAR<span className="brand-dot">.</span></span></a><p>Travel slowly. Notice everything.</p><div><a href="#destinations">Explore</a><a href="#about">About</a><a href="mailto:hello@northstar.travel">Contact</a></div><small>© 2026 Northstar Travel Co.</small></footer>
+
+      <AnimatePresence>{selected && <motion.div className="modal-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setSelected(null)}><motion.article className="destination-modal" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 24 }} onClick={(event) => event.stopPropagation()}><button className="close-button" onClick={() => setSelected(null)} aria-label="Close destination details"><X /></button><img src={selected.image} alt={`${selected.city}, ${selected.country}`} /><div className="modal-content"><p className="eyebrow">{selected.country} · {selected.region}</p><h2>{selected.city}</h2><p>{selected.description}</p><div className="modal-meta"><span><Star /> {selected.rating} traveller rating</span><span><MapPin /> {selected.duration}</span></div><h3>Don’t miss</h3><ul>{selected.highlights.map((highlight) => <li key={highlight}>{highlight}</li>)}</ul><button className="primary-button" onClick={() => toggleSaved(selected.id)}>{saved.includes(selected.id) ? <><Check /> Saved to your journeys</> : <><Bookmark /> Save this journey</>}</button></div></motion.article></motion.div>}</AnimatePresence>
     </div>
-  );
+  )
 }
 
-export default App;
+function DestinationCard({ destination, index, saved, onSave, onOpen }) {
+  return <motion.article className="destination-card" initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-60px' }} transition={{ delay: index * 0.06 }}>
+    <button className="card-image-button" onClick={onOpen} aria-label={`View ${destination.city} details`}><img src={destination.image} alt={`${destination.city}, ${destination.country}`} /><span className="card-number">0{index + 1}</span><span className="view-label">View guide <ArrowRight /></span></button>
+    <div className="card-info"><div><p className="card-country">{destination.country} <span>·</span> {destination.region}</p><h3>{destination.city}</h3></div><button className={saved ? 'save-button saved' : 'save-button'} onClick={onSave} aria-label={saved ? `Remove ${destination.city} from saved` : `Save ${destination.city}`}><Heart /></button></div><p className="card-description">{destination.description}</p><div className="card-tags"><span>{destination.tag}</span><span>{destination.duration}</span></div>
+  </motion.article>
+}
+
+export default App
