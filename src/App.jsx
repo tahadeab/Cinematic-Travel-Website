@@ -4,6 +4,9 @@ import { AnimatePresence, motion } from 'framer-motion'
 import {
   FaArrowRight as ArrowRight,
   FaBars as Menu,
+  FaCalendarAlt as Calendar,
+  FaPlane as Plane,
+  FaShareAlt as Share,
   FaBookmark as Bookmark,
   FaCheck as Check,
   FaHeart as Heart,
@@ -114,6 +117,11 @@ function App() {
   const [mobileOpen, setMobileOpen] = useState(false)
   const [email, setEmail] = useState('')
   const [subscribed, setSubscribed] = useState(false)
+  const [builderOpen, setBuilderOpen] = useState(false)
+  const [builderStep, setBuilderStep] = useState(1)
+  const [builderSubmitted, setBuilderSubmitted] = useState(false)
+  const [shareStatus, setShareStatus] = useState('')
+  const [tripPlan, setTripPlan] = useState({ destination: 'Kyoto', travelStyle: 'Culture', duration: '7–10 days', travellers: '2', date: '' })
 
   useEffect(() => {
     localStorage.setItem('northstar-saved', JSON.stringify(saved))
@@ -130,6 +138,30 @@ function App() {
   const submitNewsletter = (event) => {
     event.preventDefault()
     if (email.trim()) setSubscribed(true)
+  }
+
+  const openBuilder = () => {
+    setBuilderSubmitted(false)
+    setBuilderStep(1)
+    setBuilderOpen(true)
+  }
+
+  const updateTripPlan = (field, value) => setTripPlan((current) => ({ ...current, [field]: value }))
+
+  const shareDestination = async (destination) => {
+    const shareUrl = `${window.location.origin}${window.location.pathname}#${destination.id}`
+    const shareData = { title: `${destination.city} — Northstar Travel`, text: destination.description, url: shareUrl }
+    try {
+      if (navigator.share) await navigator.share(shareData)
+      else {
+        await navigator.clipboard.writeText(shareUrl)
+        setShareStatus('Link copied')
+        window.setTimeout(() => setShareStatus(''), 2200)
+      }
+    } catch {
+      setShareStatus('Share cancelled')
+      window.setTimeout(() => setShareStatus(''), 2200)
+    }
   }
 
   return (
@@ -155,7 +187,7 @@ function App() {
             <p className="eyebrow light"><Sparkles /> The world, more intentionally</p>
             <h1>Go somewhere<br /><em>that stays with you.</em></h1>
             <p className="hero-copy">Thoughtful guides for the curious traveller. Find places with a pulse, plan with confidence, and leave room for the unexpected.</p>
-            <a className="primary-button" href="#destinations">Explore the collection <ArrowRight /></a>
+            <button className="primary-button" onClick={openBuilder}>Build my trip <Plane /></button>
           </div>
           <div className="hero-footer page-width"><span>Scroll to discover</span><span className="scroll-line" /><span>01 / 06</span></div>
         </section>
@@ -170,27 +202,43 @@ function App() {
           <div className="page-width">
             <div className="section-heading"><div><div className="section-kicker">The collection <span /></div><h2>Where next?</h2></div><p>Start with a feeling, not a destination. Every guide is designed to help you travel deeper, at your own pace.</p></div>
             <div className="toolbar"><div className="filter-list" role="tablist" aria-label="Filter destinations">{filters.map((filter) => <button key={filter} className={activeFilter === filter ? 'filter active' : 'filter'} onClick={() => setActiveFilter(filter)}>{filter}</button>)}</div><label className="search-field"><Search /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search places..." aria-label="Search destinations" /></label></div>
-            <div className="destination-grid">{filteredDestinations.map((destination, index) => <DestinationCard key={destination.id} destination={destination} index={index} saved={saved.includes(destination.id)} onSave={() => toggleSaved(destination.id)} onOpen={() => setSelected(destination)} />)}</div>
+            <div className="destination-grid">{filteredDestinations.map((destination, index) => <DestinationCard key={destination.id} destination={destination} index={index} saved={saved.includes(destination.id)} onSave={() => toggleSaved(destination.id)} onOpen={() => setSelected(destination)} onShare={() => shareDestination(destination)} />)}</div>
             {!filteredDestinations.length && <div className="empty-state"><Globe2 /><h3>No journeys found</h3><p>Try another place or reset your filters.</p><button className="text-link" onClick={() => { setQuery(''); setActiveFilter('All journeys') }}>Reset discovery <ArrowRight /></button></div>}
           </div>
         </section>
 
         <section className="manifesto page-width"><div className="manifesto-image" /><div className="manifesto-copy"><p className="eyebrow">Travel is a practice</p><h2>Be present<br /><em>somewhere new.</em></h2><p>We believe the best journeys change your attention before they change your location. Take the scenic route. Stay for one more song. Let the place lead.</p><a className="outline-button" href="#destinations">Find your next feeling <ArrowRight /></a></div></section>
 
+        <section className="trip-builder-section page-width" id="plan">
+          <div className="builder-intro"><p className="eyebrow">Your trip, your way</p><h2>Build a journey<br /><em>around you.</em></h2><p>Tell us what sounds good and we’ll shape a considered starting point in under a minute. No commitment, just a clearer next step.</p><button className="outline-button" onClick={openBuilder}>Start planning <ArrowRight /></button></div>
+          <div className="builder-preview"><div className="builder-preview-top"><span><Plane /> Northstar trip builder</span><span>01 — 04</span></div><div className="builder-preview-card"><div><span className="preview-label">Starting with</span><strong>{tripPlan.destination}</strong></div><div><span className="preview-label">The feeling</span><strong>{tripPlan.travelStyle}</strong></div><div><span className="preview-label">Time to wander</span><strong>{tripPlan.duration}</strong></div><button onClick={openBuilder} aria-label="Open trip builder"><ArrowRight /></button></div><div className="builder-progress"><span /><span /><span /><span /></div></div>
+        </section>
+
         <section className="newsletter page-width"><div><p className="eyebrow">The Sunday Dispatch</p><h2>A little wonder,<br /><em>in your inbox.</em></h2></div><div><p>One considered destination, one practical idea, and one reason to look up. No noise, just a monthly nudge to go well.</p>{subscribed ? <div className="success-message"><Check /> You’re on the list. Welcome to Northstar.</div> : <form className="newsletter-form" onSubmit={submitNewsletter}><input type="email" required value={email} onChange={(event) => setEmail(event.target.value)} placeholder="Your email address" aria-label="Email address" /><button type="submit">Subscribe <ArrowRight /></button></form>}</div></section>
       </main>
 
-      <footer className="site-footer page-width"><a className="brand" href="#top"><span className="brand-mark"><GiCompass /></span><span>NORTHSTAR<span className="brand-dot">.</span></span></a><p>Travel slowly. Notice everything.</p><div><a href="#destinations">Explore</a><a href="#about">About</a><a href="mailto:hello@northstar.travel">Contact</a></div><small>© 2026 Northstar Travel Co.</small></footer>
+      <footer className="site-footer page-width"><a className="brand" href="#top"><span className="brand-mark"><GiCompass /></span><span>NORTHSTAR<span className="brand-dot">.</span></span></a><p>Travel slowly. Notice everything.</p><div><a href="#destinations">Explore</a><a href="#plan">Plan a trip</a><a href="mailto:hello@northstar.travel">Contact</a></div><small>© 2026 Northstar Travel Co.</small></footer>
 
-      <AnimatePresence>{selected && <motion.div className="modal-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setSelected(null)}><motion.article className="destination-modal" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 24 }} onClick={(event) => event.stopPropagation()}><button className="close-button" onClick={() => setSelected(null)} aria-label="Close destination details"><X /></button><img src={selected.image} alt={`${selected.city}, ${selected.country}`} /><div className="modal-content"><p className="eyebrow">{selected.country} · {selected.region}</p><h2>{selected.city}</h2><p>{selected.description}</p><div className="modal-meta"><span><Star /> {selected.rating} traveller rating</span><span><MapPin /> {selected.duration}</span></div><h3>Don’t miss</h3><ul>{selected.highlights.map((highlight) => <li key={highlight}>{highlight}</li>)}</ul><button className="primary-button" onClick={() => toggleSaved(selected.id)}>{saved.includes(selected.id) ? <><Check /> Saved to your journeys</> : <><Bookmark /> Save this journey</>}</button></div></motion.article></motion.div>}</AnimatePresence>
+      {shareStatus && <div className="share-toast" role="status"><Check /> {shareStatus}</div>}
+      <AnimatePresence>{builderOpen && <TripBuilderModal step={builderStep} setStep={setBuilderStep} plan={tripPlan} updatePlan={updateTripPlan} submitted={builderSubmitted} onSubmit={() => setBuilderSubmitted(true)} onClose={() => setBuilderOpen(false)} />}</AnimatePresence>
+      <AnimatePresence>{selected && <motion.div className="modal-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setSelected(null)}><motion.article className="destination-modal" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 24 }} onClick={(event) => event.stopPropagation()}><button className="close-button" onClick={() => setSelected(null)} aria-label="Close destination details"><X /></button><img src={selected.image} alt={`${selected.city}, ${selected.country}`} /><div className="modal-content"><p className="eyebrow">{selected.country} · {selected.region}</p><h2>{selected.city}</h2><p>{selected.description}</p><div className="modal-meta"><span><Star /> {selected.rating} traveller rating</span><span><MapPin /> {selected.duration}</span></div><h3>Don’t miss</h3><ul>{selected.highlights.map((highlight) => <li key={highlight}>{highlight}</li>)}</ul><div className="modal-actions"><button className="primary-button" onClick={() => toggleSaved(selected.id)}>{saved.includes(selected.id) ? <><Check /> Saved to your journeys</> : <><Bookmark /> Save this journey</>}</button><button className="share-modal-button" onClick={() => shareDestination(selected)}><Share /> Share</button><div className="share-links" aria-label="Share destination on social media"><a href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(`${selected.city} — Northstar Travel`)}&url=${encodeURIComponent(window.location.href)}`} target="_blank" rel="noreferrer" aria-label="Share on X">X</a><a href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(window.location.href)}`} target="_blank" rel="noreferrer" aria-label="Share on Facebook">f</a><a href={`https://wa.me/?text=${encodeURIComponent(`${selected.city} — ${selected.description} ${window.location.href}`)}`} target="_blank" rel="noreferrer" aria-label="Share on WhatsApp">wa</a></div></div></div></motion.article></motion.div>}</AnimatePresence>
     </div>
   )
 }
 
-function DestinationCard({ destination, index, saved, onSave, onOpen }) {
+function TripBuilderModal({ step, setStep, plan, updatePlan, submitted, onSubmit, onClose }) {
+  const choices = {
+    destination: ['Kyoto', 'Lisbon', 'Amalfi Coast', 'Marrakech', 'Patagonia', 'South Coast'],
+    travelStyle: ['Culture', 'City breaks', 'Coastal escapes', 'Adventure', 'Road trips'],
+    duration: ['4–6 days', '7–10 days', '10–14 days'],
+  }
+  return <motion.div className="modal-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}><motion.section className="builder-modal" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 24 }} aria-labelledby="builder-title"><button className="close-button" onClick={onClose} aria-label="Close trip builder"><X /></button>{submitted ? <div className="builder-success"><span className="success-icon"><Check /></span><p className="eyebrow">Request received</p><h2>Your next chapter<br /><em>starts here.</em></h2><p>We’ve shaped a {plan.duration} {plan.travelStyle.toLowerCase()} journey to {plan.destination} for {plan.travellers} traveller{plan.travellers === '1' ? '' : 's'}.</p><button className="primary-button" onClick={onClose}>Back to Northstar <ArrowRight /></button></div> : <><div className="builder-modal-header"><p className="eyebrow">Northstar trip builder</p><span>0{step} / 04</span></div><h2 id="builder-title">{step === 1 ? 'Where are you drawn to?' : step === 2 ? 'What should it feel like?' : step === 3 ? 'How long can you stay?' : 'When should we begin?'}</h2><p className="builder-question">A few thoughtful choices are all we need to create your starting point.</p><div className="builder-options">{step === 1 && choices.destination.map((choice) => <button key={choice} className={plan.destination === choice ? 'builder-choice selected' : 'builder-choice'} onClick={() => updatePlan('destination', choice)}><MapPin />{choice}</button>)}{step === 2 && choices.travelStyle.map((choice) => <button key={choice} className={plan.travelStyle === choice ? 'builder-choice selected' : 'builder-choice'} onClick={() => updatePlan('travelStyle', choice)}>{choice}</button>)}{step === 3 && <>{choices.duration.map((choice) => <button key={choice} className={plan.duration === choice ? 'builder-choice selected' : 'builder-choice'} onClick={() => updatePlan('duration', choice)}>{choice}</button>)}<label className="builder-field"><span>Travellers</span><select value={plan.travellers} onChange={(event) => updatePlan('travellers', event.target.value)}>{['1','2','3','4','5+'].map((number) => <option key={number}>{number}</option>)}</select></label></>}{step === 4 && <label className="builder-date-field"><Calendar /><span><strong>Preferred departure</strong><input type="date" value={plan.date} onChange={(event) => updatePlan('date', event.target.value)} /></span></label>}</div><div className="builder-modal-footer">{step > 1 ? <button className="text-link" onClick={() => setStep(step - 1)}>Back</button> : <span />}{step < 4 ? <button className="primary-button" onClick={() => setStep(step + 1)}>Continue <ArrowRight /></button> : <button className="primary-button" onClick={onSubmit}>Create my trip <Check /></button>}</div></>}</motion.section></motion.div>
+}
+
+function DestinationCard({ destination, index, saved, onSave, onOpen, onShare }) {
   return <motion.article className="destination-card" initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-60px' }} transition={{ delay: index * 0.06 }}>
     <button className="card-image-button" onClick={onOpen} aria-label={`View ${destination.city} details`}><img src={destination.image} alt={`${destination.city}, ${destination.country}`} /><span className="card-number">0{index + 1}</span><span className="view-label">View guide <ArrowRight /></span></button>
-    <div className="card-info"><div><p className="card-country">{destination.country} <span>·</span> {destination.region}</p><h3>{destination.city}</h3></div><button className={saved ? 'save-button saved' : 'save-button'} onClick={onSave} aria-label={saved ? `Remove ${destination.city} from saved` : `Save ${destination.city}`}><Heart /></button></div><p className="card-description">{destination.description}</p><div className="card-tags"><span>{destination.tag}</span><span>{destination.duration}</span></div>
+    <div className="card-info"><div><p className="card-country">{destination.country} <span>·</span> {destination.region}</p><h3>{destination.city}</h3></div><button className={saved ? 'save-button saved' : 'save-button'} onClick={onSave} aria-label={saved ? `Remove ${destination.city} from saved` : `Save ${destination.city}`}><Heart /></button></div><p className="card-description">{destination.description}</p><div className="card-tags"><span>{destination.tag}</span><span>{destination.duration}</span><button className="share-button" onClick={onShare} aria-label={`Share ${destination.city}`}><Share /></button></div>
   </motion.article>
 }
 
