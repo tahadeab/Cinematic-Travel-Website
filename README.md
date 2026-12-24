@@ -1,5 +1,7 @@
 # Northstar Travel
 
+[![CodeQL](https://github.com/tahadeab/travel-discovery/actions/workflows/codeql.yml/badge.svg)](https://github.com/tahadeab/travel-discovery/actions/workflows/codeql.yml)
+
 Northstar is a polished, editorial-style travel discovery experience for curious travellers. It turns a simple destination catalogue into a useful starting point for planning meaningful trips, with search, category filters, destination guides, saved journeys, social sharing, and an interactive custom trip builder.
 
 ## Features
